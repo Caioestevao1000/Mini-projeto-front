@@ -22,3 +22,11 @@ class Usuarios:
             (username,),
         )
         return self._cursor.fetchone()
+
+    # Só o login usa esta consulta: é a única que traz o hash da senha
+    def select_para_login(self, username):
+        self._cursor.execute(
+            "SELECT id, nome, username, senha_hash FROM usuarios WHERE username = %s",
+            (username,),
+        )
+        return self._cursor.fetchone()

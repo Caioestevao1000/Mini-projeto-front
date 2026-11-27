@@ -81,13 +81,14 @@ CREATE INDEX idx_pilotos_nacionalidade ON pilotos (nacionalidade);
 -- 3) USUÁRIOS
 --    O projeto exige uma rota de busca de usuários com página de perfil.
 --    Não existe login: cada usuário é só um perfil público, sem senha.
---    Quem acessa o site escolhe um perfil e favorita pilotos por ele.
+--    Quem acessa o site faz login com username e senha e favorita pilotos.
 -- ---------------------------------------------------------------------
 CREATE TABLE usuarios (
   id          INT AUTO_INCREMENT PRIMARY KEY,
   nome        VARCHAR(100) NOT NULL,
   username    VARCHAR(30)  NOT NULL UNIQUE,  -- vai na URL: /usuarios/<username>
-  bio         VARCHAR(255) NULL,
+  senha_hash  VARCHAR(255) NOT NULL,         -- nunca a senha pura: só o hash (werkzeug)
+  bio        VARCHAR(255) NULL,
   criado_em   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -222,10 +223,12 @@ VALUES
    2, 25, 33, 32, FALSE, FALSE, NULL, NULL,
    'Bicampeão (1963 e 1965) pela Lotus.');
 
-INSERT INTO usuarios (id, nome, username, bio) VALUES
-  (1, 'Caio Estevão',  'caio',   'Fã da era Senna x Prost.'),
-  (2, 'Rafael Okano',  'rafael', 'Torcedor da Ferrari desde o Schumacher.'),
-  (3, 'Usuário Teste', 'teste',  NULL);   -- sem favoritos: serve para testar o perfil vazio
+-- A senha dos 3 usuários de teste é 123456. O banco guarda só o hash,
+-- gerado com generate_password_hash('123456') (werkzeug, que já vem com o Flask).
+INSERT INTO usuarios (id, nome, username, senha_hash, bio) VALUES
+  (1, 'Caio Estevão',  'caio',   'scrypt:32768:8:1$H9OYYBUBpUn82Yh2$30dac8aeabae64370111019c9244e4c7e0c11a81fa1927da31ddd23e7338df99c2326d6c185fd9f89639ecb689f299a0252c437420ccaf1cc32243b4af2c67f0', 'Fã da era Senna x Prost.'),
+  (2, 'Rafael Okano',  'rafael', 'scrypt:32768:8:1$uX4CeRsNuNuamfyi$f32870785e34138a6b41d21e2227e2c204e9a2f2e1233471fcbc9f25101fae96b4871634125be5eaf993b6d0c159fa6f7074fdfbc8a397eb481af43c55dbb3ce', 'Torcedor da Ferrari desde o Schumacher.'),
+  (3, 'Usuário Teste', 'teste',  'scrypt:32768:8:1$Z7VJIaVjnHEPyD2i$d135c454e03aeff81157600f446af45c30ac32dba8e34acca5b3b8884604001075a0e2b5e7c7ef461b25dd8d3a7ba5058027fafa178e99b64dfcf405f4206366', NULL);   -- sem favoritos: serve para testar o perfil vazio
 
 INSERT INTO favoritos (usuario_id, piloto_id) VALUES
   (1, 2), (1, 4), (1, 5),     -- caio:   Senna, Prost, Piquet

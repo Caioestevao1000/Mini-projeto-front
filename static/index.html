@@ -20,6 +20,8 @@
               <img src="/static/img/pilot-logo.png" alt="Pilot" loading="lazy" class="logo-image" />
             </figure>
           </a>
+          <!-- Preenchido pelo script.js com GET /api/sessao: "Olá, nome" -->
+          <div class="perfil-group" id="area-login"></div>
         </div>
 
         <div class="menu-icon">
@@ -27,10 +29,6 @@
         </div>
 
         <nav class="menu-navigation">
-          <div class="perfil-group">
-            <label class="nav-item" for="perfil-ativo">Perfil:</label>
-            <select id="perfil-ativo" class="perfil-select"></select>
-          </div>
           <button class="nav-item btn-nav" id="btn-favoritos">Favoritos</button>
 
           <label class="nav-item" for="pilot-search">Procure um piloto:</label>
@@ -41,6 +39,9 @@
             </div>
             <p id="input-error"></p>
           </div>
+
+          <!-- Preenchido pelo script.js: "Entrar" ou "Sair" -->
+          <div id="area-sair"></div>
         </nav>
       </div>
     </header>

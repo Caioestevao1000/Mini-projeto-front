@@ -1,10 +1,11 @@
 const FOTO_PADRAO = "/static/img/pilot-logo.png";
 
-let perfilAtivo = null;        // username escolhido no <select>
+let perfilAtivo = null;        // username de quem está logado (null = ninguém)
 let favoritos = [];            // ids dos pilotos favoritados pelo perfil ativo
 let buscaAtual = null;         // { termo, pagina } da última busca
 
-const selectPerfil = document.getElementById("perfil-ativo");
+const areaLogin = document.getElementById("area-login");   // esquerda: "Olá, nome"
+const areaSair = document.getElementById("area-sair");     // direita: "Entrar" ou "Sair"
 const destaques = document.getElementById("destaques");
 const searchInput = document.getElementById("pilot-search");
 const inputError = document.getElementById("input-error");
@@ -35,18 +36,34 @@ async function carregarDestaques() {
   destaques.innerHTML = pilotos.map(cardPiloto).join("");
 }
 
-// Perfis no <select>: GET /api/usuarios/
-async function carregarPerfis() {
-  const resposta = await fetch("/api/usuarios/");
-  const usuarios = await resposta.json();
-  selectPerfil.innerHTML = usuarios
-    .map(u => `<option value="${u.username}">${u.nome}</option>`)
-    .join("");
-  perfilAtivo = selectPerfil.value;
+// Quem está logado: GET /api/sessao (401 = ninguém)
+async function carregarSessao() {
+  const resposta = await fetch("/api/sessao");
+  if (resposta.ok) {
+    const usuario = await resposta.json();
+    perfilAtivo = usuario.username;
+    areaLogin.innerHTML = `<span class="nav-item">Olá, ${usuario.nome}</span>`;
+    areaSair.innerHTML = '<button class="nav-item btn-nav" id="btn-sair">Sair</button>';
+    document.getElementById("btn-sair").addEventListener("click", sair);
+  } else {
+    perfilAtivo = null;
+    areaLogin.innerHTML = "";
+    areaSair.innerHTML = '<a class="nav-item" href="/login">Entrar</a>';
+  }
+}
+
+// Logout: DELETE /api/sessao
+async function sair() {
+  await fetch("/api/sessao", { method: "DELETE" });
+  window.location.reload();
 }
 
 // Perfil com os favoritos: GET /api/usuarios/<username>
 async function carregarPerfil() {
+  if (!perfilAtivo) {        // sem login não há favoritos
+    favoritos = [];
+    return;
+  }
   const resposta = await fetch(`/api/usuarios/${perfilAtivo}`);
   const perfil = await resposta.json();
   favoritos = perfil.favoritos.map(p => p.id);
@@ -80,6 +97,10 @@ async function buscar(termo, pagina) {
 
 // Favoritar / desfavoritar: POST ou DELETE /api/usuarios/<username>/favoritos/<id>
 async function favoritar(pilotoId) {
+  if (!perfilAtivo) {        // precisa estar logado para favoritar
+    window.location.href = "/login";
+    return;
+  }
   const metodo = favoritos.includes(pilotoId) ? "DELETE" : "POST";
   await fetch(`/api/usuarios/${perfilAtivo}/favoritos/${pilotoId}`, { method: metodo });
   await atualizarTela();
@@ -105,12 +126,11 @@ document.getElementById("search-button").addEventListener("click", () => {
   buscar(termo, 1);
 });
 
-selectPerfil.addEventListener("change", () => {
-  perfilAtivo = selectPerfil.value;
-  atualizarTela();
-});
-
 document.getElementById("btn-favoritos").addEventListener("click", () => {
+  if (!perfilAtivo) {
+    window.location.href = "/login";
+    return;
+  }
   modalPerfil.classList.remove("hidden");
 });
 
@@ -123,7 +143,7 @@ document.querySelectorAll("[data-fechar]").forEach(botao => {
 
 // Início
 async function iniciar() {
-  await carregarPerfis();
+  await carregarSessao();
   await atualizarTela();
 }
 
