@@ -11,6 +11,8 @@ Fórmula 1, com uma página de front-end simples que consome as rotas.
 ├── requirements.txt        # bibliotecas Python que o container instala
 ├── docker-compose.yml      # sobe 2 containers: db (MySQL) e app (Flask)
 ├── controllers/            # C: recebem a requisição HTTP, chamam o model e devolvem JSON
+|   ├── paginacao.py
+|   ├── sessao_controller.py
 │   ├── piloto_controller.py    (Blueprint /api/pilotos)
 │   └── usuario_controller.py   (Blueprint /api/usuarios)
 ├── models/                 # M: classes que recebem o cursor e executam o SQL
@@ -20,8 +22,9 @@ Fórmula 1, com uma página de front-end simples que consome as rotas.
 │   └── favorito.py             (class Favoritos)
 ├── static/                 # V: front-end servido pelo Flask
 │   ├── index.html
+|   ├── login.html
 │   ├── css/style.css
-│   ├── javascript/script.js
+│   ├── javascript/script.js e login.js
 │   └── img/
 └── db/
     ├── banco_f1.sql            (cria o banco f1_pilotos e insere os dados de teste)

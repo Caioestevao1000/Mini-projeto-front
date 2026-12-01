@@ -1,5 +1,6 @@
+import bcrypt
+
 from flask import Blueprint, jsonify, request, session
-from werkzeug.security import check_password_hash
 
 from models.conexao import get_connection
 from models.usuario import Usuarios
@@ -12,6 +13,7 @@ sessao_bp = Blueprint("sessao", __name__)
 
 
 # POST /api/sessao   corpo JSON: {"username": "caio", "senha": "123456"}
+
 @sessao_bp.route("", methods=["POST"])
 def login():
     dados = request.get_json(silent=True) or {}
@@ -23,17 +25,35 @@ def login():
 
     usuario = Usuarios(get_connection().cursor(dictionary=True)).select_para_login(username)
 
-    # A mesma mensagem para "usuário não existe" e "senha errada":
-    # assim ninguém descobre quais usernames existem.
-    if usuario is None or not check_password_hash(usuario["senha_hash"], senha):
+    # Verifica se o usuário existe
+    if usuario is None:
         return jsonify({"erro": "Usuário ou senha inválidos"}), 401
 
+    # Verifica a senha utilizando bcrypt
+    senha_bytes = senha.encode("utf-8")
+
+    senha_valida = (
+        len(senha_bytes) <= 72
+        and bcrypt.checkpw(
+            senha_bytes,
+            usuario["senha_hash"].encode("utf-8")
+        )
+    )
+
+    if not senha_valida:
+        return jsonify({"erro": "Usuário ou senha inválidos"}), 401
+
+    # Cria a sessão do usuário
     session.clear()
     session["usuario_id"] = usuario["id"]
     session["username"] = usuario["username"]
     session["nome"] = usuario["nome"]
 
-    return jsonify({"username": usuario["username"], "nome": usuario["nome"]}), 201
+    return jsonify({
+        "username": usuario["username"],
+        "nome": usuario["nome"]
+    }), 201
+
 
 
 # GET /api/sessao

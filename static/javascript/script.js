@@ -18,22 +18,41 @@ const modalPerfil = document.getElementById("modal-perfil");
 // Card de um piloto (usado na busca e no perfil)
 function cardPiloto(piloto) {
   const fav = favoritos.includes(piloto.id);
-  return `
-    <div class="card-favorito">
-      <img src="${piloto.foto_url || FOTO_PADRAO}" alt="Foto de ${piloto.nome}" />
-      <p>${piloto.nome}</p>
-      <p class="card-detalhe">${piloto.equipe} · ${piloto.nacionalidade}</p>
-      <button class="btn-favoritar ${fav ? "favoritado" : ""}" onclick="favoritar(${piloto.id})">
-        ${fav ? "♥ Favoritado" : "♡ Favoritar"}
-      </button>
-    </div>`;
+
+  const card = document.createElement("div");
+  card.className = "card-favorito";
+
+  const img = document.createElement("img");
+  img.src = piloto.foto_url || FOTO_PADRAO;
+  img.alt = `Foto de ${piloto.nome}`;
+
+  const nome = document.createElement("p");
+  nome.textContent = piloto.nome;
+
+  const detalhe = document.createElement("p");
+  detalhe.className = "card-detalhe";
+  detalhe.textContent = `${piloto.equipe} · ${piloto.nacionalidade}`;
+
+  const botao = document.createElement("button");
+  botao.className = `btn-favoritar ${fav ? "favoritado" : ""}`;
+  botao.textContent = fav ? "♥ Favoritado" : "♡ Favoritar";
+
+  botao.addEventListener("click", () => {
+    favoritar(piloto.id);
+  });
+
+  card.append(img, nome, detalhe, botao);
+
+  return card;
 }
 
 // Destaques da página inicial: GET /api/pilotos/destaques
 async function carregarDestaques() {
   const resposta = await fetch("/api/pilotos/destaques");
   const pilotos = await resposta.json();
-  destaques.innerHTML = pilotos.map(cardPiloto).join("");
+  destaques.replaceChildren(
+    ...pilotos.map(cardPiloto)
+  );
 }
 
 // Quem está logado: GET /api/sessao (401 = ninguém)
