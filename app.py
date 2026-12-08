@@ -1,5 +1,6 @@
 from flask import Flask, redirect, session
 from flask_talisman import Talisman
+from flask_wtf.csrf import CSRFProtect, generate_csrf
 import config
 from controllers.piloto_controller import pilotos_bp
 from controllers.sessao_controller import sessao_bp
@@ -11,6 +12,8 @@ from flask_limiter.util import get_remote_address
 app = Flask(__name__)
 
 app.secret_key = config.SECRET_KEY
+
+csrf = CSRFProtect(app)
 
 #reforço de segurança de sessao
 app.config.update(
@@ -34,6 +37,11 @@ app.register_blueprint(usuarios_bp, url_prefix="/api/usuarios")
 app.register_blueprint(sessao_bp, url_prefix="/api/sessao")
 
 app.teardown_appcontext(close_connection)
+
+#csrf
+@app.get("/csrf-token")
+def csrf_token():
+    return {"token": generate_csrf()}
 
 # Página dos pilotos: só entra quem está logado
 @app.route("/")

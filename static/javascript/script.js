@@ -73,7 +73,7 @@ async function carregarSessao() {
 
 // Logout: DELETE /api/sessao
 async function sair() {
-  await fetch("/api/sessao", { method: "DELETE" });
+  await fetchCsrf("/api/sessao", { method: "DELETE" });
   window.location.reload();
 }
 
@@ -121,7 +121,7 @@ async function favoritar(pilotoId) {
     return;
   }
   const metodo = favoritos.includes(pilotoId) ? "DELETE" : "POST";
-  await fetch(`/api/usuarios/${perfilAtivo}/favoritos/${pilotoId}`, { method: metodo });
+  await fetchCsrf(`/api/usuarios/${perfilAtivo}/favoritos/${pilotoId}`, { method: metodo });
   await atualizarTela();
 }
 

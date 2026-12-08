@@ -13,6 +13,7 @@
   </head>
   <body class="pagina-login">
     <form id="form-login" class="caixa-login">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <a href="/">
         <img src="/static/img/pilot-logo.png" alt="Pilot" class="logo-image" />
       </a>
@@ -29,6 +30,7 @@
       <button type="submit" class="nav-item-border">Entrar</button>
     </form>
 
+    <script src="/static/javascript/csrf.js"></script>
     <script src="/static/javascript/login.js"></script>
   </body>
 </html>

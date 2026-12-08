@@ -14,7 +14,7 @@ form.addEventListener("submit", async (evento) => {
     return;
   }
 
-  const resposta = await fetch("/api/sessao", {
+  const resposta = await fetchCsrf("/api/sessao", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, senha }),

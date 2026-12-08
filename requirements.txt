@@ -3,3 +3,4 @@ mysql-connector-python==26.7.0
 bcrypt
 flask-talisman
 Flask-Limiter
+Flask-WTF
